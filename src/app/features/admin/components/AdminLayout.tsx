@@ -13,6 +13,7 @@ const titles: Record<string, string> = {
   "/admin/experiences": "Experience",
   "/admin/educations": "Education",
   "/admin/certificates": "Certificates",
+  "/admin/backups": "Backups",
 };
 
 export default function AdminLayout() {

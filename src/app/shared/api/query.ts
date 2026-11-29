@@ -18,14 +18,3 @@ export function stripTimestamps<T extends object>(
   }
   return rest
 }
-
-export async function throwIfError<T>(
-  result: { data: T; error: { message: string } | null },
-  label: string,
-): Promise<T> {
-  if (result.error) {
-    console.error(`[supabase] ${label}:`, result.error.message)
-    throw new Error(result.error.message)
-  }
-  return result.data
-}

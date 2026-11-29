@@ -12,6 +12,7 @@ import ProjectsPage from "../features/admin/pages/ProjectsPage"
 import ExperiencesPage from "../features/admin/pages/ExperiencesPage"
 import EducationsPage from "../features/admin/pages/EducationsPage"
 import CertificatesPage from "../features/admin/pages/CertificatesPage"
+import BackupsPage from "../features/admin/pages/BackupsPage"
 
 export default function AdminRoutes() {
   return (
@@ -34,6 +35,7 @@ export default function AdminRoutes() {
             <Route path="experiences" element={<ExperiencesPage />} />
             <Route path="educations" element={<EducationsPage />} />
             <Route path="certificates" element={<CertificatesPage />} />
+            <Route path="backups" element={<BackupsPage />} />
             <Route path="*" element={<Navigate to="/admin" replace />} />
           </Route>
         </Routes>

@@ -8,6 +8,7 @@ import {
   History,
   GraduationCap,
   BadgeCheck,
+  Archive,
   LogOut,
   X,
 } from "lucide-react"
@@ -27,6 +28,7 @@ const navItems: {
   { to: "/admin/experiences", label: "Experience", icon: History },
   { to: "/admin/educations", label: "Education", icon: GraduationCap },
   { to: "/admin/certificates", label: "Certificates", icon: BadgeCheck },
+  { to: "/admin/backups", label: "Backups", icon: Archive },
 ]
 
 interface AdminNavMenuProps {

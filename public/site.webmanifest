@@ -1,7 +1,7 @@
 {
-  "name": "Bourhan Hassoun",
-  "short_name": "Bourhan",
-  "description": "Full-stack developer working across React, Blazor, ASP.NET Core, .NET MAUI, and Flutter - from REST APIs to web and mobile clients with clean architecture and offline-ready data flows.",
+  "name": "Portfolio",
+  "short_name": "Portfolio",
+  "description": "Personal developer portfolio.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0a0a0a",

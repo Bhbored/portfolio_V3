@@ -32,3 +32,11 @@ public/images
 
 # Docs
 docs/
+
+# Local API
+server/data/
+server/certs/
+*.db
+*.db-wal
+*.db-shm
+*.db-journal

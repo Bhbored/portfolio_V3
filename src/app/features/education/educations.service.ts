@@ -1,11 +1,6 @@
 import { queryOptions } from "@tanstack/react-query"
-import { supabase } from "../../shared/api/supabase"
-import {
-  STALE_TIME,
-  asTimestamp,
-  stripTimestamps,
-  throwIfError,
-} from "../../shared/api/supabase-utils"
+import { api } from "../../shared/api/api"
+import { STALE_TIME, asTimestamp, stripTimestamps } from "../../shared/api/query"
 import type { Education, Writable } from "../../shared/types"
 
 export type NewEducation = Writable<Education>
@@ -25,41 +20,31 @@ function normalizeEducation(row: Education): Education {
 }
 
 export async function fetchEducations(): Promise<Education[]> {
-  const result = await supabase
-    .from("educations")
-    .select("*")
-    .order("created_at", { ascending: false })
-  const rows = await throwIfError(result, "educations")
-  return ((rows ?? []) as Education[]).map(normalizeEducation)
+  const rows = await api<Education[]>("/api/educations")
+  return (rows ?? []).map(normalizeEducation)
 }
 
 export async function createEducation(row: NewEducation): Promise<Education> {
-  const result = await supabase
-    .from("educations")
-    .insert(stripTimestamps(row))
-    .select()
-    .single()
-  const data = await throwIfError(result, "educations.create")
-  return normalizeEducation(data as Education)
+  const data = await api<Education>("/api/educations", {
+    method: "POST",
+    body: JSON.stringify(stripTimestamps(row)),
+  })
+  return normalizeEducation(data)
 }
 
 export async function updateEducation(
   id: string,
   row: NewEducation,
 ): Promise<Education> {
-  const result = await supabase
-    .from("educations")
-    .update(stripTimestamps(row))
-    .eq("id", id)
-    .select()
-    .single()
-  const data = await throwIfError(result, "educations.update")
-  return normalizeEducation(data as Education)
+  const data = await api<Education>(`/api/educations/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(stripTimestamps(row)),
+  })
+  return normalizeEducation(data)
 }
 
 export async function deleteEducation(id: string): Promise<void> {
-  const result = await supabase.from("educations").delete().eq("id", id)
-  await throwIfError(result, "educations.delete")
+  await api(`/api/educations/${id}`, { method: "DELETE" })
 }
 
 export const educationQueries = {

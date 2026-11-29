@@ -6,7 +6,7 @@ import MainLayout from "./app/shared/components/layout/MainLayout"
 import EmptyLayout from "./app/shared/components/layout/EmptyLayout"
 import { LandingProvider } from "./app/providers/LandingProvider"
 import HeroSection from "./app/features/landing/HeroSection"
-import { STALE_TIME } from "./app/shared/api/supabase-utils"
+import { STALE_TIME } from "./app/shared/api/query"
 
 const SkillsSection = lazy(() => import("./app/features/skills/SkillsSection"))
 const ProjectsSection = lazy(

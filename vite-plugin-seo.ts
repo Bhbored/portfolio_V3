@@ -1,19 +1,19 @@
-import type { Plugin } from "vite"
-import { writeFileSync, mkdirSync } from "node:fs"
-import { resolve } from "node:path"
+import type { Plugin } from "vite";
+import { writeFileSync, mkdirSync } from "node:fs";
+import { resolve } from "node:path";
 
 export type SeoProfile = {
-  name: string
-  jobTitle: string
-  headline: string
-  description: string
-  email: string
-  location: string
-  github: string
-  linkedin: string
-  image: string
-  keywords: string
-}
+  name: string;
+  jobTitle: string;
+  headline: string;
+  description: string;
+  email: string;
+  location: string;
+  github: string;
+  linkedin: string;
+  image: string;
+  keywords: string;
+};
 
 const FALLBACK: SeoProfile = {
   name: "Portfolio",
@@ -26,21 +26,21 @@ const FALLBACK: SeoProfile = {
   linkedin: "",
   image: "",
   keywords: "portfolio, developer, full stack",
-}
+};
 
 function siteUrlFromEnv(mode: string): string {
-  const fromEnv = process.env.VITE_SITE_URL?.replace(/\/+$/, "")
-  if (fromEnv) return fromEnv
-  if (mode === "development") return "http://localhost:5173"
-  return "https://example.com"
+  const fromEnv = process.env.VITE_SITE_URL?.replace(/\/+$/, "");
+  if (fromEnv) return fromEnv;
+  if (mode === "development") return "http://localhost:5173";
+  return "https://example.com";
 }
 
 function asSocial(value: unknown): { github: string; linkedin: string } {
-  const social = (value ?? {}) as Record<string, unknown>
+  const social = (value ?? {}) as Record<string, unknown>;
   return {
     github: String(social.github ?? social.Github ?? ""),
     linkedin: String(social.linkedin ?? social.Linkedin ?? ""),
-  }
+  };
 }
 
 function cleanText(value: unknown): string {
@@ -48,19 +48,19 @@ function cleanText(value: unknown): string {
     .replace(/[\u2013\u2014\u2212]/g, "-")
     .replace(/\u2026/g, "...")
     .replace(/\s+/g, " ")
-    .trim()
+    .trim();
 }
 
 function profileFromRow(row: Record<string, unknown>): SeoProfile {
-  const social = asSocial(row.social)
-  const name = cleanText(row.name) || FALLBACK.name
-  const jobTitle = cleanText(row.title) || FALLBACK.jobTitle
+  const social = asSocial(row.social);
+  const name = cleanText(row.name) || FALLBACK.name;
+  const jobTitle = cleanText(row.title) || FALLBACK.jobTitle;
   const headline =
     cleanText(row.headline) ||
-    `${jobTitle} specializing in cross-platform applications`
+    `${jobTitle} specializing in cross-platform applications`;
   const description =
-    cleanText(row.summary) || headline || FALLBACK.description
-  const location = cleanText(row.location)
+    cleanText(row.summary) || headline || FALLBACK.description;
+  const location = cleanText(row.location);
   const keywords = [
     name,
     jobTitle,
@@ -74,7 +74,7 @@ function profileFromRow(row: Record<string, unknown>): SeoProfile {
     location ? `${location} developer` : "",
   ]
     .filter(Boolean)
-    .join(", ")
+    .join(", ");
 
   return {
     name,
@@ -87,53 +87,41 @@ function profileFromRow(row: Record<string, unknown>): SeoProfile {
     linkedin: cleanText(social.linkedin),
     image: cleanText(row.profile_image),
     keywords,
-  }
+  };
 }
 
 async function fetchPersonalInfoSeo(): Promise<SeoProfile> {
-  const base = process.env.VITE_SUPABASE_URL?.replace(/\/+$/, "")
-  const key = process.env.VITE_SUPABASE_ANON_KEY
-  if (!base || !key) {
-    console.warn(
-      "[seo-files] Missing VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY - using fallback.",
-    )
-    return FALLBACK
-  }
+  const base = (
+    process.env.VITE_API_BASE_URL ?? "http://localhost:3002"
+  ).replace(/\/+$/, "");
 
   try {
-    const url = `${base}/rest/v1/personal_info?select=name,title,headline,summary,email,location,social,profile_image&limit=1`
-    const response = await fetch(url, {
-      headers: {
-        apikey: key,
-        Authorization: `Bearer ${key}`,
-        Accept: "application/json",
-      },
-    })
-    if (!response.ok) throw new Error(`HTTP ${response.status}`)
-    const rows = (await response.json()) as Record<string, unknown>[]
-    if (!rows?.length) {
-      console.warn("[seo-files] personal_info empty - using fallback.")
-      return FALLBACK
+    const response = await fetch(`${base}/api/personal-info`, {
+      headers: { Accept: "application/json" },
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const row = (await response.json()) as Record<string, unknown>;
+    if (!row?.name && !row?.email) {
+      console.warn("[seo-files] personal_info empty - using fallback.");
+      return FALLBACK;
     }
-    return profileFromRow(rows[0])
+    return profileFromRow(row);
   } catch (error) {
     console.warn(
       "[seo-files] Failed to load personal_info:",
       error instanceof Error ? error.message : error,
-    )
-    return FALLBACK
+    );
+    return FALLBACK;
   }
 }
 
 function buildLlmsTxt(siteUrl: string, seo: SeoProfile): string {
   const profiles = [
     seo.github ? `- [GitHub](${seo.github}): Source code and open work` : "",
-    seo.linkedin
-      ? `- [LinkedIn](${seo.linkedin}): Professional profile`
-      : "",
+    seo.linkedin ? `- [LinkedIn](${seo.linkedin}): Professional profile` : "",
   ]
     .filter(Boolean)
-    .join("\n")
+    .join("\n");
 
   return `# ${seo.name}
 > ${seo.jobTitle}${seo.headline ? ` - ${seo.headline}` : ""}
@@ -155,7 +143,7 @@ ${seo.email ? `Contact: ${seo.email}` : ""}
 ${profiles ? `## Profiles\n${profiles}\n` : ""}
 ## Optional
 - [Admin](${siteUrl}/admin): Private CMS - not for public indexing
-`.replace(/\n{3,}/g, "\n\n")
+`.replace(/\n{3,}/g, "\n\n");
 }
 
 function buildRobotsTxt(siteUrl: string): string {
@@ -189,11 +177,11 @@ Allow: /
 Disallow: /admin
 
 Sitemap: ${siteUrl}/sitemap.xml
-`
+`;
 }
 
 function buildSitemapXml(siteUrl: string): string {
-  const today = new Date().toISOString().slice(0, 10)
+  const today = new Date().toISOString().slice(0, 10);
   const urls = [
     { loc: `${siteUrl}/`, priority: "1.0", changefreq: "weekly" },
     { loc: `${siteUrl}/#skills`, priority: "0.8", changefreq: "monthly" },
@@ -202,7 +190,7 @@ function buildSitemapXml(siteUrl: string): string {
     { loc: `${siteUrl}/#certificates`, priority: "0.6", changefreq: "monthly" },
     { loc: `${siteUrl}/#education`, priority: "0.5", changefreq: "yearly" },
     { loc: `${siteUrl}/#contact`, priority: "0.7", changefreq: "yearly" },
-  ]
+  ];
 
   const body = urls
     .map(
@@ -213,13 +201,13 @@ function buildSitemapXml(siteUrl: string): string {
     <priority>${u.priority}</priority>
   </url>`,
     )
-    .join("\n")
+    .join("\n");
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${body}
 </urlset>
-`
+`;
 }
 
 function buildHumansTxt(seo: SeoProfile): string {
@@ -234,8 +222,8 @@ ${seo.linkedin ? `LinkedIn: ${seo.linkedin}` : ""}
 /* SITE */
 Standards: HTML5, CSS3, ESNext
 Components: React, TypeScript, Vite, Tailwind CSS, GSAP
-CMS: Supabase
-`.replace(/\n{3,}/g, "\n\n")
+CMS: Express, SQLite
+`.replace(/\n{3,}/g, "\n\n");
 }
 
 function buildWebManifest(seo: SeoProfile): string {
@@ -265,7 +253,7 @@ function buildWebManifest(seo: SeoProfile): string {
     },
     null,
     2,
-  )}\n`
+  )}\n`;
 }
 
 function applyHtmlPlaceholders(
@@ -273,7 +261,7 @@ function applyHtmlPlaceholders(
   siteUrl: string,
   seo: SeoProfile,
 ): string {
-  const title = `${seo.name} | ${seo.jobTitle}`
+  const title = `${seo.name} | ${seo.jobTitle}`;
   const replacements: Record<string, string> = {
     "%SITE_URL%": siteUrl,
     "%SITE_TITLE%": title,
@@ -287,62 +275,66 @@ function applyHtmlPlaceholders(
     "%SITE_GITHUB%": seo.github,
     "%SITE_LINKEDIN%": seo.linkedin,
     "%SITE_KEYWORDS%": seo.keywords,
-  }
+  };
   return Object.entries(replacements).reduce(
     (acc, [token, value]) => acc.split(token).join(value),
     html,
-  )
+  );
 }
 
 export function seoFilesPlugin(): Plugin {
-  let outDir = "dist"
-  let mode = "development"
-  let siteUrl = "http://localhost:5173"
-  let seo: SeoProfile = FALLBACK
-  let loadPromise: Promise<void> | null = null
+  let outDir = "dist";
+  let mode = "development";
+  let siteUrl = "http://localhost:5173";
+  let seo: SeoProfile = FALLBACK;
+  let loadPromise: Promise<void> | null = null;
 
   const ensureProfile = async () => {
     if (!loadPromise) {
       loadPromise = (async () => {
-        seo = await fetchPersonalInfoSeo()
-      })()
+        seo = await fetchPersonalInfoSeo();
+      })();
     }
-    await loadPromise
-  }
+    await loadPromise;
+  };
 
   const writeSeoFiles = (dir: string) => {
-    mkdirSync(dir, { recursive: true })
-    const llms = buildLlmsTxt(siteUrl, seo)
-    writeFileSync(resolve(dir, "robots.txt"), buildRobotsTxt(siteUrl), "utf8")
-    writeFileSync(resolve(dir, "sitemap.xml"), buildSitemapXml(siteUrl), "utf8")
-    writeFileSync(resolve(dir, "llms.txt"), llms, "utf8")
-    writeFileSync(resolve(dir, "llm.txt"), llms, "utf8")
-    writeFileSync(resolve(dir, "humans.txt"), buildHumansTxt(seo), "utf8")
+    mkdirSync(dir, { recursive: true });
+    const llms = buildLlmsTxt(siteUrl, seo);
+    writeFileSync(resolve(dir, "robots.txt"), buildRobotsTxt(siteUrl), "utf8");
+    writeFileSync(
+      resolve(dir, "sitemap.xml"),
+      buildSitemapXml(siteUrl),
+      "utf8",
+    );
+    writeFileSync(resolve(dir, "llms.txt"), llms, "utf8");
+    writeFileSync(resolve(dir, "llm.txt"), llms, "utf8");
+    writeFileSync(resolve(dir, "humans.txt"), buildHumansTxt(seo), "utf8");
     writeFileSync(
       resolve(dir, "site.webmanifest"),
       buildWebManifest(seo),
       "utf8",
-    )
-  }
+    );
+  };
 
   return {
     name: "seo-files",
     configResolved(config) {
-      outDir = config.build.outDir
-      mode = config.mode
-      siteUrl = siteUrlFromEnv(mode)
+      outDir = config.build.outDir;
+      mode = config.mode;
+      siteUrl = siteUrlFromEnv(mode);
     },
     async buildStart() {
-      await ensureProfile()
-      writeSeoFiles(resolve(process.cwd(), "public"))
+      await ensureProfile();
+      writeSeoFiles(resolve(process.cwd(), "public"));
     },
     async transformIndexHtml(html) {
-      await ensureProfile()
-      return applyHtmlPlaceholders(html, siteUrl, seo)
+      await ensureProfile();
+      return applyHtmlPlaceholders(html, siteUrl, seo);
     },
     async closeBundle() {
-      await ensureProfile()
-      writeSeoFiles(resolve(process.cwd(), outDir))
+      await ensureProfile();
+      writeSeoFiles(resolve(process.cwd(), outDir));
     },
-  }
+  };
 }

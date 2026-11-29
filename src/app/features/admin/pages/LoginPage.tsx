@@ -1,39 +1,53 @@
-import { useState, type SyntheticEvent } from "react"
-import { Link, useNavigate, Navigate } from "react-router-dom"
-import { Shield, Loader2, ArrowLeft, Lock } from "lucide-react"
-import { useAuth } from "../../../providers/AuthProvider"
+import { useState, type SyntheticEvent } from "react";
+import { Link, useNavigate, Navigate } from "react-router-dom";
+import { Shield, Loader2, ArrowLeft, Lock } from "lucide-react";
+import { useAuth } from "../../../providers/AuthProvider";
 
 export default function LoginPage() {
-  const { user, loading, login } = useAuth()
-  const navigate = useNavigate()
-  const [email, setEmail] = useState("")
-  const [password, setPassword] = useState("")
-  const [error, setError] = useState<string | null>(null)
-  const [submitting, setSubmitting] = useState(false)
+  const { user, loading, login } = useAuth();
+  const navigate = useNavigate();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  if (loading) {
+    return (
+      <div className="flex min-h-dvh items-center justify-center bg-background">
+        <Loader2
+          className="size-6 animate-spin text-primary"
+          aria-label="Loading"
+        />
+      </div>
+    );
+  }
 
   if (user) {
-    return <Navigate to="/admin" replace />
+    return <Navigate to="/admin" replace />;
   }
 
   const handleSubmit = async (e: SyntheticEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    setError(null)
-    setSubmitting(true)
+    e.preventDefault();
+    setError(null);
+    setSubmitting(true);
 
-    const result = await login(email.trim(), password)
-    setSubmitting(false)
+    const result = await login(email.trim(), password);
+    setSubmitting(false);
 
     if (result.error) {
-      setError(result.error)
-      setPassword("")
+      setError(result.error);
+      setPassword("");
     } else {
-      navigate("/admin", { replace: true })
+      navigate("/admin", { replace: true });
     }
-  }
+  };
 
   return (
     <div className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-background p-4 mesh-gradient">
-      <div className="pointer-events-none absolute inset-0 grid-pattern opacity-40" aria-hidden />
+      <div
+        className="pointer-events-none absolute inset-0 grid-pattern opacity-40"
+        aria-hidden
+      />
 
       <Link
         to="/"
@@ -84,8 +98,8 @@ export default function LoginPage() {
                   type="email"
                   value={email}
                   onChange={(e) => {
-                    setEmail(e.target.value)
-                    setError(null)
+                    setEmail(e.target.value);
+                    setError(null);
                   }}
                   placeholder="you@example.com"
                   autoComplete="email"
@@ -108,8 +122,8 @@ export default function LoginPage() {
                     type="password"
                     value={password}
                     onChange={(e) => {
-                      setPassword(e.target.value)
-                      setError(null)
+                      setPassword(e.target.value);
+                      setError(null);
                     }}
                     placeholder="Enter password"
                     autoComplete="current-password"
@@ -162,5 +176,5 @@ export default function LoginPage() {
         </div>
       </div>
     </div>
-  )
+  );
 }

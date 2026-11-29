@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query"
-import { supabase } from "../../shared/api/supabase"
-import { STALE_TIME, throwIfError } from "../../shared/api/supabase-utils"
+import { api } from "../../shared/api/api"
+import { STALE_TIME } from "../../shared/api/query"
 import type {
   PersonalInfo,
   SocialLinks,
@@ -84,41 +84,30 @@ function toPersonalInfoPayload(patch: Writable<PersonalInfo>) {
 }
 
 export async function fetchPersonalInfo(): Promise<PersonalInfo> {
-  const result = await supabase
-    .from("personal_info")
-    .select("*")
-    .limit(1)
-    .maybeSingle()
-
-  const row = await throwIfError(result, "personal_info")
-  if (!row) return EMPTY_PERSONAL_INFO
-  return normalizePersonalInfo(row as PersonalInfo)
+  const row = await api<PersonalInfo>("/api/personal-info")
+  if (!row?.name && !row?.email && !row?.id) return EMPTY_PERSONAL_INFO
+  return normalizePersonalInfo(row)
 }
 
 export async function createPersonalInfo(
   patch: Writable<PersonalInfo>,
 ): Promise<PersonalInfo> {
-  const result = await supabase
-    .from("personal_info")
-    .insert(toPersonalInfoPayload(patch))
-    .select()
-    .single()
-  const data = await throwIfError(result, "personal_info.create")
-  return normalizePersonalInfo(data as PersonalInfo)
+  const data = await api<PersonalInfo>("/api/personal-info", {
+    method: "POST",
+    body: JSON.stringify(toPersonalInfoPayload(patch)),
+  })
+  return normalizePersonalInfo(data)
 }
 
 export async function updatePersonalInfo(
   id: string,
   patch: Writable<PersonalInfo>,
 ): Promise<PersonalInfo> {
-  const result = await supabase
-    .from("personal_info")
-    .update(toPersonalInfoPayload(patch))
-    .eq("id", id)
-    .select()
-    .single()
-  const data = await throwIfError(result, "personal_info.update")
-  return normalizePersonalInfo(data as PersonalInfo)
+  const data = await api<PersonalInfo>(`/api/personal-info/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(toPersonalInfoPayload(patch)),
+  })
+  return normalizePersonalInfo(data)
 }
 
 export const personalInfoQueries = {

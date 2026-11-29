@@ -1,12 +1,11 @@
 import { queryOptions } from "@tanstack/react-query"
-import { supabase } from "../../shared/api/supabase"
+import { api } from "../../shared/api/api"
 import {
   STALE_TIME,
   asStringArray,
   asTimestamp,
   stripTimestamps,
-  throwIfError,
-} from "../../shared/api/supabase-utils"
+} from "../../shared/api/query"
 import type { Experience, Writable } from "../../shared/types"
 
 export type NewExperience = Writable<Experience>
@@ -28,44 +27,33 @@ function normalizeExperience(row: Experience): Experience {
 }
 
 export async function fetchExperiences(): Promise<Experience[]> {
-  const result = await supabase
-    .from("experiences")
-    .select("*")
-    .order("priority", { ascending: true })
-    .order("created_at", { ascending: false })
-  const rows = await throwIfError(result, "experiences")
-  return ((rows ?? []) as Experience[]).map(normalizeExperience)
+  const rows = await api<Experience[]>("/api/experiences")
+  return (rows ?? []).map(normalizeExperience)
 }
 
 export async function createExperience(
   row: NewExperience,
 ): Promise<Experience> {
-  const result = await supabase
-    .from("experiences")
-    .insert(stripTimestamps(row))
-    .select()
-    .single()
-  const data = await throwIfError(result, "experiences.create")
-  return normalizeExperience(data as Experience)
+  const data = await api<Experience>("/api/experiences", {
+    method: "POST",
+    body: JSON.stringify(stripTimestamps(row)),
+  })
+  return normalizeExperience(data)
 }
 
 export async function updateExperience(
   id: string,
   row: NewExperience,
 ): Promise<Experience> {
-  const result = await supabase
-    .from("experiences")
-    .update(stripTimestamps(row))
-    .eq("id", id)
-    .select()
-    .single()
-  const data = await throwIfError(result, "experiences.update")
-  return normalizeExperience(data as Experience)
+  const data = await api<Experience>(`/api/experiences/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(stripTimestamps(row)),
+  })
+  return normalizeExperience(data)
 }
 
 export async function deleteExperience(id: string): Promise<void> {
-  const result = await supabase.from("experiences").delete().eq("id", id)
-  await throwIfError(result, "experiences.delete")
+  await api(`/api/experiences/${id}`, { method: "DELETE" })
 }
 
 export const experienceQueries = {

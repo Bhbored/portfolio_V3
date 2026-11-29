@@ -5,11 +5,7 @@ import { seoFilesPlugin } from "./vite-plugin-seo.ts"
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "")
-  for (const key of [
-    "VITE_SITE_URL",
-    "VITE_SUPABASE_URL",
-    "VITE_SUPABASE_ANON_KEY",
-  ] as const) {
+  for (const key of ["VITE_SITE_URL", "VITE_API_BASE_URL"] as const) {
     if (env[key]) process.env[key] = env[key]
   }
 
@@ -27,10 +23,6 @@ export default defineConfig(({ mode }) => {
               {
                 name: "query-vendor",
                 test: /node_modules[\\/]@tanstack[\\/]/,
-              },
-              {
-                name: "supabase-vendor",
-                test: /node_modules[\\/]@supabase[\\/]/,
               },
               {
                 name: "lucide-vendor",

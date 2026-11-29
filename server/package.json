@@ -7,7 +7,6 @@
     "dev": "tsx watch src/index.ts",
     "build": "tsc -p tsconfig.json --noEmit",
     "start": "tsx src/index.ts",
-    "seed:export": "tsx scripts/export-seed.ts",
     "admin:reset": "tsx scripts/reset-admin.ts"
   },
   "dependencies": {

@@ -1,20 +1,20 @@
-import { mkdirSync } from "node:fs"
-import { resolve } from "node:path"
-import { hashSync } from "bcrypt"
-import Database from "better-sqlite3"
-import { env, serverRoot } from "./env.ts"
-import { newId, nowIso } from "./lib/ids.ts"
+import { mkdirSync } from "node:fs";
+import { resolve } from "node:path";
+import { hashSync } from "bcrypt";
+import Database from "better-sqlite3";
+import { env, serverRoot } from "./env.ts";
+import { newId, nowIso } from "./lib/ids.ts";
 
-mkdirSync(resolve(serverRoot, "data"), { recursive: true })
+mkdirSync(resolve(serverRoot, "data"), { recursive: true });
 
-export const db = new Database(resolve(serverRoot, "data", "portfolio.db"))
+export const db = new Database(resolve(serverRoot, "data", "portfolio.db"));
 
-db.pragma("journal_mode = WAL")
-db.pragma("synchronous = NORMAL")
-db.pragma("foreign_keys = ON")
-db.pragma("cache_size = -32000")
-db.pragma("temp_store = MEMORY")
-db.pragma("mmap_size = 268435456")
+db.pragma("journal_mode = WAL");
+db.pragma("synchronous = NORMAL");
+db.pragma("foreign_keys = ON");
+db.pragma("cache_size = -32000");
+db.pragma("temp_store = MEMORY");
+db.pragma("mmap_size = 268435456");
 
 function migrate() {
   db.exec(`
@@ -121,60 +121,111 @@ function migrate() {
       expires_at TEXT NOT NULL,
       created_at TEXT NOT NULL
     );
-  `)
 
-  const row = db
-    .prepare("SELECT version FROM _schema_version")
-    .get() as { version: number } | undefined
-  let version = row?.version ?? 0
-  const migrations: (() => void)[] = []
+    CREATE TABLE IF NOT EXISTS app_settings (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS backup_logs (
+      id TEXT PRIMARY KEY,
+      level TEXT NOT NULL,
+      message TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
+  `);
+
+  db.prepare(
+    "INSERT OR IGNORE INTO app_settings (key, value) VALUES ('auto_backup', '0')",
+  ).run();
+  db.prepare(
+    "INSERT OR IGNORE INTO app_settings (key, value) VALUES ('backup_pending', '0')",
+  ).run();
+
+  const initialized = db
+    .prepare("SELECT value FROM app_settings WHERE key = 'content_initialized'")
+    .get() as { value: string } | undefined;
+  if (initialized?.value !== "1") {
+    const counts = db
+      .prepare(
+        `SELECT
+          (SELECT COUNT(*) FROM personal_info) +
+          (SELECT COUNT(*) FROM projects) +
+          (SELECT COUNT(*) FROM skills) +
+          (SELECT COUNT(*) FROM skill_categories) +
+          (SELECT COUNT(*) FROM certificates) +
+          (SELECT COUNT(*) FROM experiences) +
+          (SELECT COUNT(*) FROM educations) AS n`,
+      )
+      .get() as { n: number };
+    if (counts.n > 0) {
+      db.prepare(
+        `INSERT INTO app_settings (key, value) VALUES ('content_initialized', '1')
+         ON CONFLICT(key) DO UPDATE SET value = '1'`,
+      ).run();
+    }
+  }
+
+  const row = db.prepare("SELECT version FROM _schema_version").get() as
+    | { version: number }
+    | undefined;
+  let version = row?.version ?? 0;
+  const migrations: (() => void)[] = [];
 
   db.transaction(() => {
     for (let i = version; i < migrations.length; i++) {
-      migrations[i]()
-      version = i + 1
+      migrations[i]();
+      version = i + 1;
     }
     if (row) {
-      db.prepare("UPDATE _schema_version SET version = ?").run(version)
+      db.prepare("UPDATE _schema_version SET version = ?").run(version);
     } else {
-      db.prepare("INSERT INTO _schema_version (version) VALUES (?)").run(version)
+      db.prepare("INSERT INTO _schema_version (version) VALUES (?)").run(
+        version,
+      );
     }
-  })()
+  })();
 }
 
 function seedAdmin() {
-  const existing = db.prepare("SELECT id FROM admins LIMIT 1").get()
-  if (existing) return
-  const now = nowIso()
+  const existing = db.prepare("SELECT id FROM admins LIMIT 1").get();
+  if (existing) return;
+  const now = nowIso();
   db.prepare(
     `INSERT INTO admins (id, email, password_hash, created_at, updated_at)
      VALUES (?, ?, ?, ?, ?)`,
-  ).run(newId(), env.adminEmail.toLowerCase(), hashSync(env.adminPassword, 12), now, now)
+  ).run(
+    newId(),
+    env.adminEmail.toLowerCase(),
+    hashSync(env.adminPassword, 12),
+    now,
+    now,
+  );
 }
 
-migrate()
-seedAdmin()
+migrate();
+seedAdmin();
 
 export function resetAdminFromEnv() {
-  const now = nowIso()
-  const email = env.adminEmail.toLowerCase()
-  const passwordHash = hashSync(env.adminPassword, 12)
+  const now = nowIso();
+  const email = env.adminEmail.toLowerCase();
+  const passwordHash = hashSync(env.adminPassword, 12);
   const existing = db.prepare("SELECT id FROM admins LIMIT 1").get() as
     | { id: string }
-    | undefined
+    | undefined;
   if (!existing) {
     db.prepare(
       `INSERT INTO admins (id, email, password_hash, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?)`,
-    ).run(newId(), email, passwordHash, now, now)
-    return
+    ).run(newId(), email, passwordHash, now, now);
+    return;
   }
   db.prepare(
     `UPDATE admins SET email = ?, password_hash = ?, updated_at = ? WHERE id = ?`,
-  ).run(email, passwordHash, now, existing.id)
-  db.prepare("DELETE FROM sessions WHERE admin_id = ?").run(existing.id)
+  ).run(email, passwordHash, now, existing.id);
+  db.prepare("DELETE FROM sessions WHERE admin_id = ?").run(existing.id);
 }
 
 export function closeDb() {
-  db.close()
+  db.close();
 }

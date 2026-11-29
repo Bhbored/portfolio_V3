@@ -15,7 +15,7 @@ export default function SkillCard({ skill, index }: SkillCardProps) {
 
   return (
     <div
-      className={`relative space-y-4 overflow-hidden border border-outline-variant/30 bg-linear-to-br from-surface-container-high via-surface-container to-surface-container-low p-4 transition-all duration-500 group hover:scale-[1.02] hover:border-primary/50 hover:shadow-glow-cyan animate-fade-in-up md:space-y-6 md:p-8 cursor-pointer ${animStagger(index, 50)}`}
+      className={`cv-auto relative space-y-4 overflow-hidden border border-outline-variant/30 bg-linear-to-br from-surface-container-high via-surface-container to-surface-container-low p-4 transition-all duration-500 group hover:scale-[1.02] hover:border-primary/50 hover:shadow-glow-cyan animate-fade-in-up md:space-y-6 md:p-8 cursor-pointer ${animStagger(index, 50)}`}
       onClick={() => setExpanded(!expanded)}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {

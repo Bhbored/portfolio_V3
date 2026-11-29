@@ -10,13 +10,17 @@ interface ProjectCardProps {
   readonly index: number
 }
 
+function preloadProjectDetails() {
+  void import("../ProjectDetailsPage")
+}
+
 export default function ProjectCard({ project, index }: ProjectCardProps) {
   const navigate = useNavigate()
   const href = project.id ?? projectSlug(project.title)
 
   return (
     <div
-      className={`flex flex-col gap-4 animate-fade-in-up sm:gap-5 md:gap-6 ${animStagger(index, 150, 600)}`}
+      className={`cv-auto flex flex-col gap-4 animate-fade-in-up sm:gap-5 md:gap-6 ${animStagger(index, 150, 600)}`}
     >
       <div className="mb-1 flex items-center gap-3 sm:mb-2">
         <span className="border border-primary/20 bg-primary/10 px-2.5 py-1 font-label text-[10px] uppercase tracking-widest text-primary sm:px-3 sm:text-xs">
@@ -27,6 +31,8 @@ export default function ProjectCard({ project, index }: ProjectCardProps) {
       <div
         className="group relative aspect-video bg-surface-container-low overflow-hidden border border-outline-variant/10 transition-all duration-500 hover:border-primary/40 hover:shadow-glow-cyan hover:scale-[1.02] cursor-pointer"
         onClick={() => navigate(`/project/${href}`)}
+        onMouseEnter={preloadProjectDetails}
+        onFocus={preloadProjectDetails}
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault()

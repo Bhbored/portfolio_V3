@@ -10,7 +10,7 @@ interface CertificateCardProps {
 export default function CertificateCard({ certificate, index }: CertificateCardProps) {
   return (
     <div
-      className={`group relative flex h-full min-h-80 w-full flex-col justify-between overflow-hidden border-l-[3px] border-primary-container bg-linear-to-br from-surface-container-low via-surface-container to-surface-container-high p-5 transition-all duration-500 hover:border-l-4 hover:shadow-glow-cyan motion-safe:hover:translate-x-1 animate-fade-in-up sm:p-6 md:min-h-90 md:p-8 ${animStagger(index)}`}
+      className={`cv-auto group relative flex h-full min-h-80 w-full flex-col justify-between overflow-hidden border-l-[3px] border-primary-container bg-linear-to-br from-surface-container-low via-surface-container to-surface-container-high p-5 transition-all duration-500 hover:border-l-4 hover:shadow-glow-cyan motion-safe:hover:translate-x-1 animate-fade-in-up sm:p-6 md:min-h-90 md:p-8 ${animStagger(index)}`}
     >
       <div className="pointer-events-none absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-primary/5 to-transparent transition-transform duration-1000 group-hover:translate-x-full" />
       <div className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-primary/40 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />

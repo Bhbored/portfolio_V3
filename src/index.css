@@ -1,4 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=Ubuntu:wght@300;700&display=swap");
 @import "tailwindcss";
 
 @theme {
@@ -268,6 +267,11 @@ body {
   75% {
     transform: translateX(4px);
   }
+}
+
+@utility cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 320px;
 }
 
 @media (prefers-reduced-motion: reduce) {

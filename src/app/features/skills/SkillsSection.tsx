@@ -1,13 +1,9 @@
 import { useEffect, useRef, useState } from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
-import gsap from "gsap"
-import { ScrollTrigger } from "gsap/ScrollTrigger"
-import { useGSAP } from "@gsap/react"
+import { gsap, useGSAP } from "../../../lib/gsap"
 import { useIsMobile } from "../../../hooks/use-mobile"
 import { useLanding } from "../../providers/LandingProvider"
 import SkillCard from "./components/SkillCard"
-
-gsap.registerPlugin(useGSAP, ScrollTrigger)
 
 export default function SkillsSection() {
   const sectionRef = useRef<HTMLElement>(null)

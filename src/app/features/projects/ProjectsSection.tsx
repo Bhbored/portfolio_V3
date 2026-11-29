@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react"
 import { useIsMobile } from "../../../hooks/use-mobile"
+import { usePaginatedChunks } from "../../../hooks/use-paginated-chunks"
 import { useLanding } from "../../providers/LandingProvider"
 import ProjectCard from "./components/ProjectCard"
 import { ArrowLeft, ArrowRight } from "lucide-react"
@@ -8,25 +8,10 @@ export default function ProjectsSection() {
   const { projects } = useLanding()
   const isMobile = useIsMobile()
   const pageSize = isMobile ? 1 : 3
-  const [page, setPage] = useState(0)
-
-  const pages = useMemo(() => {
-    const chunks: (typeof projects)[] = []
-    for (let i = 0; i < projects.length; i += pageSize) {
-      chunks.push(projects.slice(i, i + pageSize))
-    }
-    return chunks.length > 0 ? chunks : [[]]
-  }, [projects, pageSize])
-
-  const totalPages = pages.length
-
-  useEffect(() => {
-    setPage(0)
-  }, [pageSize])
-
-  useEffect(() => {
-    setPage((p) => Math.min(p, Math.max(0, totalPages - 1)))
-  }, [totalPages])
+  const { page, setPage, pages, totalPages } = usePaginatedChunks(
+    projects,
+    pageSize,
+  )
 
   return (
     <section

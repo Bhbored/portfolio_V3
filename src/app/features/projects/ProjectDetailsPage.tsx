@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from "react"
+import { Loader2 } from "lucide-react"
 import { useParams, useNavigate } from "react-router-dom"
 import { useLanding } from "../../providers/LandingProvider"
 import { getProjectCategoryName } from "../../../lib/project-category"
@@ -13,7 +14,7 @@ import MediaImage from "../../shared/components/MediaImage"
 export default function ProjectDetailsPage() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { projects } = useLanding()
+  const { projects, projectsPending, projectsError } = useLanding()
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" })
@@ -38,8 +39,32 @@ export default function ProjectDetailsPage() {
     return undefined
   }, [id, projects])
 
+  useEffect(() => {
+    if (projectsPending) return
+    if (!project) navigate("/", { replace: true })
+  }, [navigate, project, projectsPending])
+
+  if (projectsPending) {
+    return (
+      <div className="flex min-h-dvh items-center justify-center bg-background">
+        <Loader2
+          className="size-8 animate-spin text-primary"
+          aria-label="Loading"
+        />
+      </div>
+    )
+  }
+
   if (!project) {
-    navigate("/", { replace: true })
+    if (projectsError) {
+      return (
+        <div className="flex min-h-dvh items-center justify-center bg-background px-4">
+          <p className="font-body text-on-surface-variant">
+            Could not load this project.
+          </p>
+        </div>
+      )
+    }
     return null
   }
 

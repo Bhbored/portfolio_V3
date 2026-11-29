@@ -1,13 +1,10 @@
 import { useRef } from "react"
 import { ArrowUpRight } from "lucide-react"
-import gsap from "gsap"
-import { useGSAP } from "@gsap/react"
+import { gsap, useGSAP } from "../../../lib/gsap"
 import { capitalizeName } from "../../../lib/capitalizer"
 import { useLanding } from "../../providers/LandingProvider"
 import AvailabilityBadge from "./components/AvailabilityBadge"
 import PortraitImage from "./components/PortraitImage"
-
-gsap.registerPlugin(useGSAP)
 
 export default function HeroSection() {
   const { personalInfo: info, navigateToSection } = useLanding()

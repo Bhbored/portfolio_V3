@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react"
 import type { ReactNode } from "react"
 import { X } from "lucide-react"
 
-interface SidePannelProps {
+interface SidePanelProps {
   readonly open: boolean
   readonly onClose: () => void
   readonly title: string
@@ -12,7 +12,7 @@ interface SidePannelProps {
   readonly widthClassName?: string
 }
 
-export default function SidePannel({
+export default function SidePanel({
   open,
   onClose,
   title,
@@ -20,7 +20,7 @@ export default function SidePannel({
   children,
   footer,
   widthClassName = "w-full max-w-lg",
-}: SidePannelProps) {
+}: SidePanelProps) {
   const panelRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
@@ -64,8 +64,8 @@ export default function SidePannel({
         ref={panelRef}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="side-pannel-title"
-        aria-describedby={description ? "side-pannel-description" : undefined}
+        aria-labelledby="side-panel-title"
+        aria-describedby={description ? "side-panel-description" : undefined}
         tabIndex={-1}
         className={`fixed inset-y-0 right-0 flex ${widthClassName} flex-col border-l border-white/10 bg-surface-container-high shadow-glow-cyan outline-none transition-transform duration-300 ease-out motion-reduce:transition-none ${
           open ? "translate-x-0" : "translate-x-full"
@@ -73,11 +73,11 @@ export default function SidePannel({
       >
         <header className="flex items-start justify-between gap-4 border-b border-white/10 px-6 py-5">
           <div className="min-w-0">
-            <h2 id="side-pannel-title" className="font-headline text-xl font-bold text-on-surface">
+            <h2 id="side-panel-title" className="font-headline text-xl font-bold text-on-surface">
               {title}
             </h2>
             {description ? (
-              <p id="side-pannel-description" className="mt-1 font-body text-sm leading-6 text-on-surface-variant">
+              <p id="side-panel-description" className="mt-1 font-body text-sm leading-6 text-on-surface-variant">
                 {description}
               </p>
             ) : null}

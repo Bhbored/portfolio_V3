@@ -10,11 +10,8 @@ import {
   Mail,
   Navigation,
 } from "lucide-react"
-import gsap from "gsap"
-import { useGSAP } from "@gsap/react"
+import { gsap, useGSAP } from "../../../../lib/gsap"
 import { useLanding } from "../../../providers/LandingProvider"
-
-gsap.registerPlugin(useGSAP)
 
 const COLLAPSED_W = 44
 const EXPANDED_W = 168

@@ -1,12 +1,9 @@
 import { useMemo, useRef } from "react"
 import { useNavigate } from "react-router-dom"
-import gsap from "gsap"
-import { useGSAP } from "@gsap/react"
+import { gsap, useGSAP } from "../../../../lib/gsap"
 import type { Project } from "../../../shared/types"
 import { projectSlug } from "../../../../lib/media-url"
 import MediaImage from "../../../shared/components/MediaImage"
-
-gsap.registerPlugin(useGSAP)
 
 const COLLAPSED_W = 72
 const EXPANDED_W = 228

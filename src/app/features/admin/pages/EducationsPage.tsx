@@ -10,7 +10,7 @@ import {
 } from "../../education/educations.service";
 import PaginationControls from "../components/PaginationControls";
 import type { Education, Writable } from "../../../shared/types";
-import SidePannel from "../../../shared/components/SidePannel";
+import SidePanel from "../../../shared/components/SidePanel";
 import Dialog from "../../../shared/components/Dialog";
 import { useToast } from "../../../shared/components/Toast";
 import {
@@ -192,7 +192,7 @@ export default function EducationsPage() {
           />
         </div>
       </DataTableShell>
-      <SidePannel
+      <SidePanel
         open={panelOpen}
         onClose={() => setPanelOpen(false)}
         title={mode === "create" ? "Add education" : "Edit education"}
@@ -214,7 +214,7 @@ export default function EducationsPage() {
         }
       >
         {fields}
-      </SidePannel>
+      </SidePanel>
       <Dialog
         open={deleteTarget !== null}
         onClose={() => setDeleteTarget(null)}

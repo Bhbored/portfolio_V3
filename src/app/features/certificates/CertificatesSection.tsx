@@ -1,32 +1,17 @@
-import { useEffect, useMemo, useState } from "react"
 import { ArrowLeft, ArrowRight } from "lucide-react"
 import { useLanding } from "../../providers/LandingProvider"
 import { useIsMobile } from "../../../hooks/use-mobile"
+import { usePaginatedChunks } from "../../../hooks/use-paginated-chunks"
 import CertificateCard from "./components/CertificateCard"
 
 export default function CertificatesSection() {
   const { certificates } = useLanding()
   const isMobile = useIsMobile()
   const pageSize = isMobile ? 1 : 4
-  const [page, setPage] = useState(0)
-
-  const pages = useMemo(() => {
-    const chunks: (typeof certificates)[] = []
-    for (let i = 0; i < certificates.length; i += pageSize) {
-      chunks.push(certificates.slice(i, i + pageSize))
-    }
-    return chunks.length > 0 ? chunks : [[]]
-  }, [certificates, pageSize])
-
-  const totalPages = pages.length
-
-  useEffect(() => {
-    setPage(0)
-  }, [pageSize])
-
-  useEffect(() => {
-    setPage((p) => Math.min(p, Math.max(0, totalPages - 1)))
-  }, [totalPages])
+  const { page, setPage, pages, totalPages } = usePaginatedChunks(
+    certificates,
+    pageSize,
+  )
 
   return (
     <section id="certificates" className="relative min-h-dvh px-4 pb-16 pt-14 sm:px-6 sm:pb-20 sm:pt-16 md:pb-24 md:pt-24">

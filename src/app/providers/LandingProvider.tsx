@@ -47,6 +47,8 @@ interface LandingState {
   getSkillsByCategoryId: (id: string) => Skill[];
   getTop3SkillsByCertificateId: (id: string) => Skill[];
   projects: Project[];
+  projectsPending: boolean;
+  projectsError: boolean;
   certificates: Certificate[];
   experiences: Experience[];
   educations: Education[];
@@ -136,13 +138,13 @@ export function LandingProvider({
   }, []);
 
   const personalInfo = personalInfoQuery.data ?? EMPTY_PERSONAL_INFO;
-  const skills = skillsQuery.data ?? [];
+  const skills = useMemo(() => skillsQuery.data ?? [], [skillsQuery.data]);
   const categories = categoriesQuery.data ?? [];
 
   useEffect(() => {
-    if (!personalInfoQuery.data) return
-    applyPersonalInfoToDocument(personalInfoQuery.data)
-  }, [personalInfoQuery.data])
+    if (!personalInfoQuery.data) return;
+    applyPersonalInfoToDocument(personalInfoQuery.data);
+  }, [personalInfoQuery.data]);
 
   const projects = useMemo(
     () => sortProjectsByHierarchy(projectsQuery.data ?? []),
@@ -177,6 +179,8 @@ export function LandingProvider({
         getSkillsByCategoryId,
         getTop3SkillsByCertificateId,
         projects,
+        projectsPending: projectsQuery.isPending,
+        projectsError: projectsQuery.isError,
         certificates,
         experiences,
         educations,

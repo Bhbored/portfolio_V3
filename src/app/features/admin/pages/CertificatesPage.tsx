@@ -12,7 +12,7 @@ import {
 } from "../../certificates/certificates.service";
 import { skillQueries } from "../../skills/skills.service";
 import PaginationControls from "../components/PaginationControls";
-import SidePannel from "../../../shared/components/SidePannel";
+import SidePanel from "../../../shared/components/SidePanel";
 import Dialog from "../../../shared/components/Dialog";
 import { useToast } from "../../../shared/components/Toast";
 import type { Writable } from "../../../shared/types";
@@ -216,7 +216,7 @@ export default function CertificatesPage() {
           />
         </div>
       </DataTableShell>
-      <SidePannel
+      <SidePanel
         open={panelOpen}
         onClose={closePanel}
         title={mode === "create" ? "Add certificate" : "Edit certificate"}
@@ -290,7 +290,7 @@ export default function CertificatesPage() {
             </div>
           </label>
         </div>
-      </SidePannel>
+      </SidePanel>
       <Dialog
         open={deleteTarget !== null}
         onClose={() => setDeleteTarget(null)}

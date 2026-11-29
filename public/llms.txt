@@ -1,10 +1,7 @@
-# Bourhan Hassoun
-> Full Stack Developer - Software Developer specializing in cross-platform applications
+# Portfolio
+> Developer - Software developer portfolio
 
-Full-stack developer working across React, Blazor, ASP.NET Core, .NET MAUI, and Flutter - from REST APIs to web and mobile clients with clean architecture and offline-ready data flows.
-
-Location: Lebanon
-Contact: bhboredbusiness@gmail.com
+Personal developer portfolio.
 
 ## Portfolio
 - [Home](https://bourhanhassoun.dev/): Overview, availability, and introduction
@@ -14,10 +11,6 @@ Contact: bhboredbusiness@gmail.com
 - [Certificates](https://bourhanhassoun.dev/#certificates): Credentials and certifications
 - [Education](https://bourhanhassoun.dev/#education): Academic background
 - [Contact](https://bourhanhassoun.dev/#contact): Email and social links
-
-## Profiles
-- [GitHub](https://github.com/Bhbored): Source code and open work
-- [LinkedIn](https://www.linkedin.com/in/bourhan-hassoun-327670303/): Professional profile
 
 ## Optional
 - [Admin](https://bourhanhassoun.dev/admin): Private CMS - not for public indexing

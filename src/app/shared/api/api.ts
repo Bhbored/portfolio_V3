@@ -148,3 +148,18 @@ export async function api<T>(
   }
   return (await response.json()) as T;
 }
+
+export async function apiDownload(
+  path: string,
+): Promise<{ blob: Blob; filename: string }> {
+  const data = await api<unknown>(path)
+  const blob = new Blob([`${JSON.stringify(data, null, 2)}\n`], {
+    type: "application/json",
+  })
+  const exportedAt =
+    data && typeof data === "object" && "exportedAt" in data
+      ? String((data as { exportedAt?: string }).exportedAt ?? "")
+      : ""
+  const stamp = exportedAt.replace(/[:.]/g, "-") || "snapshot"
+  return { blob, filename: `portfolio-v1-${stamp}.json` }
+}

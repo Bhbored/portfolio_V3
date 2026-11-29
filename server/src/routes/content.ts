@@ -44,6 +44,7 @@ import {
   skillSchema,
 } from "../schemas.ts"
 import { createProject, listSortedProjects, updateProject } from "../services/projects.ts"
+import { noteContentChanged } from "../services/backup.ts"
 
 function paramId(req: Request): string {
   const value = req.params.id
@@ -75,14 +76,18 @@ contentRouter.post(
   "/personal-info",
   requireAuth,
   asyncHandler((req, res) => {
-    res.status(201).json(insertPersonalInfo(personalInfoSchema.parse(req.body)))
+    const row = insertPersonalInfo(personalInfoSchema.parse(req.body))
+    noteContentChanged()
+    res.status(201).json(row)
   }),
 )
 contentRouter.patch(
   "/personal-info/:id",
   requireAuth,
   asyncHandler((req, res) => {
-    res.json(updatePersonalInfo(paramId(req), personalInfoPatchSchema.parse(req.body)))
+    const row = updatePersonalInfo(paramId(req), personalInfoPatchSchema.parse(req.body))
+    noteContentChanged()
+    res.json(row)
   }),
 )
 
@@ -93,14 +98,18 @@ contentRouter.post(
   "/skill-categories",
   requireAuth,
   asyncHandler((req, res) => {
-    res.status(201).json(insertCategory(categorySchema.parse(req.body)))
+    const row = insertCategory(categorySchema.parse(req.body))
+    noteContentChanged()
+    res.status(201).json(row)
   }),
 )
 contentRouter.patch(
   "/skill-categories/:id",
   requireAuth,
   asyncHandler((req, res) => {
-    res.json(updateCategory(paramId(req), categoryPatchSchema.parse(req.body)))
+    const row = updateCategory(paramId(req), categoryPatchSchema.parse(req.body))
+    noteContentChanged()
+    res.json(row)
   }),
 )
 contentRouter.delete(
@@ -108,6 +117,7 @@ contentRouter.delete(
   requireAuth,
   asyncHandler((req, res) => {
     deleteCategory(paramId(req))
+    noteContentChanged()
     res.status(204).end()
   }),
 )
@@ -119,14 +129,18 @@ contentRouter.post(
   "/skills",
   requireAuth,
   asyncHandler((req, res) => {
-    res.status(201).json(insertSkill(skillSchema.parse(req.body)))
+    const row = insertSkill(skillSchema.parse(req.body))
+    noteContentChanged()
+    res.status(201).json(row)
   }),
 )
 contentRouter.patch(
   "/skills/:id",
   requireAuth,
   asyncHandler((req, res) => {
-    res.json(updateSkill(paramId(req), skillPatchSchema.parse(req.body)))
+    const row = updateSkill(paramId(req), skillPatchSchema.parse(req.body))
+    noteContentChanged()
+    res.json(row)
   }),
 )
 contentRouter.delete(
@@ -134,6 +148,7 @@ contentRouter.delete(
   requireAuth,
   asyncHandler((req, res) => {
     deleteSkill(paramId(req))
+    noteContentChanged()
     res.status(204).end()
   }),
 )
@@ -145,14 +160,18 @@ contentRouter.post(
   "/certificates",
   requireAuth,
   asyncHandler((req, res) => {
-    res.status(201).json(insertCertificate(certificateSchema.parse(req.body)))
+    const row = insertCertificate(certificateSchema.parse(req.body))
+    noteContentChanged()
+    res.status(201).json(row)
   }),
 )
 contentRouter.patch(
   "/certificates/:id",
   requireAuth,
   asyncHandler((req, res) => {
-    res.json(updateCertificate(paramId(req), certificatePatchSchema.parse(req.body)))
+    const row = updateCertificate(paramId(req), certificatePatchSchema.parse(req.body))
+    noteContentChanged()
+    res.json(row)
   }),
 )
 contentRouter.delete(
@@ -160,6 +179,7 @@ contentRouter.delete(
   requireAuth,
   asyncHandler((req, res) => {
     deleteCertificate(paramId(req))
+    noteContentChanged()
     res.status(204).end()
   }),
 )
@@ -171,14 +191,18 @@ contentRouter.post(
   "/projects",
   requireAuth,
   asyncHandler((req, res) => {
-    res.status(201).json(createProject(projectSchema.parse(req.body)))
+    const row = createProject(projectSchema.parse(req.body))
+    noteContentChanged()
+    res.status(201).json(row)
   }),
 )
 contentRouter.patch(
   "/projects/:id",
   requireAuth,
   asyncHandler((req, res) => {
-    res.json(updateProject(paramId(req), projectPatchSchema.parse(req.body)))
+    const row = updateProject(paramId(req), projectPatchSchema.parse(req.body))
+    noteContentChanged()
+    res.json(row)
   }),
 )
 contentRouter.delete(
@@ -186,6 +210,7 @@ contentRouter.delete(
   requireAuth,
   asyncHandler((req, res) => {
     deleteProject(paramId(req))
+    noteContentChanged()
     res.status(204).end()
   }),
 )
@@ -197,14 +222,18 @@ contentRouter.post(
   "/experiences",
   requireAuth,
   asyncHandler((req, res) => {
-    res.status(201).json(insertExperience(experienceSchema.parse(req.body)))
+    const row = insertExperience(experienceSchema.parse(req.body))
+    noteContentChanged()
+    res.status(201).json(row)
   }),
 )
 contentRouter.patch(
   "/experiences/:id",
   requireAuth,
   asyncHandler((req, res) => {
-    res.json(updateExperience(paramId(req), experiencePatchSchema.parse(req.body)))
+    const row = updateExperience(paramId(req), experiencePatchSchema.parse(req.body))
+    noteContentChanged()
+    res.json(row)
   }),
 )
 contentRouter.delete(
@@ -212,6 +241,7 @@ contentRouter.delete(
   requireAuth,
   asyncHandler((req, res) => {
     deleteExperience(paramId(req))
+    noteContentChanged()
     res.status(204).end()
   }),
 )
@@ -223,14 +253,18 @@ contentRouter.post(
   "/educations",
   requireAuth,
   asyncHandler((req, res) => {
-    res.status(201).json(insertEducation(educationSchema.parse(req.body)))
+    const row = insertEducation(educationSchema.parse(req.body))
+    noteContentChanged()
+    res.status(201).json(row)
   }),
 )
 contentRouter.patch(
   "/educations/:id",
   requireAuth,
   asyncHandler((req, res) => {
-    res.json(updateEducation(paramId(req), educationPatchSchema.parse(req.body)))
+    const row = updateEducation(paramId(req), educationPatchSchema.parse(req.body))
+    noteContentChanged()
+    res.json(row)
   }),
 )
 contentRouter.delete(
@@ -238,6 +272,7 @@ contentRouter.delete(
   requireAuth,
   asyncHandler((req, res) => {
     deleteEducation(paramId(req))
+    noteContentChanged()
     res.status(204).end()
   }),
 )

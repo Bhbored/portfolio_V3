@@ -7,10 +7,13 @@ import { env } from "./env.ts";
 import { errorHandler } from "./middleware/error.ts";
 import { seedPublishedContent } from "./seed.ts";
 import { authRouter } from "./routes/auth.ts";
+import { backupsRouter } from "./routes/backups.ts";
 import { contentRouter } from "./routes/content.ts";
 import { uploadsRouter } from "./routes/uploads.ts";
+import { clearBackupTimer, resumePendingBackup } from "./services/backup.ts";
 
 seedPublishedContent();
+resumePendingBackup();
 
 const app = express();
 if (env.trustProxy) app.set("trust proxy", env.trustProxy);
@@ -35,6 +38,7 @@ app.get("/api/health", (_req, res) => {
 
 app.use("/api/auth", authRouter);
 app.use("/api/uploads", uploadsRouter);
+app.use("/api/backups", backupsRouter);
 app.use("/api", contentRouter);
 
 app.use(errorHandler);
@@ -44,6 +48,7 @@ const server = app.listen(env.port, () => {
 });
 
 function shutdown() {
+  clearBackupTimer();
   server.close(() => {
     closeDb();
     process.exit(0);

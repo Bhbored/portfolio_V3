@@ -1,4 +1,9 @@
-import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import {
+  DeleteObjectCommand,
+  ListObjectsV2Command,
+  PutObjectCommand,
+  S3Client,
+} from "@aws-sdk/client-s3";
 import { env } from "../env.ts";
 import { HttpError } from "../errors.ts";
 
@@ -55,4 +60,55 @@ export async function uploadToR2(params: {
     }),
   );
   return `${env.r2PublicUrlBase}/${params.key}`;
+}
+
+export async function putBackupObject(params: {
+  key: string;
+  body: Buffer;
+  contentType: string;
+}) {
+  const s3 = client();
+  await s3.send(
+    new PutObjectCommand({
+      Bucket: env.r2BucketName,
+      Key: params.key,
+      Body: params.body,
+      ContentType: params.contentType,
+    }),
+  );
+}
+
+export async function listBackupPrefix(prefix: string) {
+  const s3 = client();
+  const objects: { key: string; lastModified: string; size: number }[] = [];
+  let token: string | undefined;
+  do {
+    const page = await s3.send(
+      new ListObjectsV2Command({
+        Bucket: env.r2BucketName,
+        Prefix: prefix,
+        ContinuationToken: token,
+      }),
+    );
+    for (const item of page.Contents ?? []) {
+      if (!item.Key) continue;
+      objects.push({
+        key: item.Key,
+        lastModified: (item.LastModified ?? new Date()).toISOString(),
+        size: item.Size ?? 0,
+      });
+    }
+    token = page.IsTruncated ? page.NextContinuationToken : undefined;
+  } while (token);
+  return objects.sort((a, b) => b.lastModified.localeCompare(a.lastModified));
+}
+
+export async function deleteBackupObject(key: string) {
+  const s3 = client();
+  await s3.send(
+    new DeleteObjectCommand({
+      Bucket: env.r2BucketName,
+      Key: key,
+    }),
+  );
 }

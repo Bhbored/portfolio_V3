@@ -3,7 +3,7 @@ export class HttpError extends Error {
     readonly status: number,
     message: string,
   ) {
-    super(message)
-    this.name = "HttpError"
+    super(message);
+    this.name = "HttpError";
   }
 }
